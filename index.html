@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>數位房屋租賃契約書-301</title>
+    <!-- 引入簽名板與 PDF 生成套件 -->
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* 基礎設定 */
+        body { font-family: "Microsoft JhengHei", "Heiti TC", sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px; color: #333; }
+        
+        /* 合約書紙張樣式 (A4 寬度模擬) */
+        .page-container {
+            background: white;
+            width: 210mm; /* A4 width */
+            min-height: 297mm;
+            margin: 0 auto;
+            padding: 20mm;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* 標題與文字排版 */
+        h1 { text-align: center; font-size: 24px; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 10px; }
+        h3 { font-size: 18px; margin-top: 20px; border-bottom: 1px dashed #ccc; padding-bottom: 5px; }
+        .article-title { font-weight: bold; font-size: 16px; margin-top: 15px; margin-bottom: 5px; }
+        p, li { line-height: 1.8; font-size: 14px; text-align: justify; margin-bottom: 5px; }
+        ol { padding-left: 25px; margin: 0; }
+        ul { list-style-type: none; padding: 0; }
+
+        /* 輸入框樣式 (螢光筆效果，方便辨識修改，列印時會變白) */
+        input[type="text"], input[type="number"], input[type="date"], input[type="email"], input[type="tel"] {
+            border: none;
+            border-bottom: 1px solid #000;
+            background-color: #ffffe0; /* 淡黃色背景 */
+            padding: 2px 5px;
+            font-family: inherit;
+            font-size: 14px;
+            color: #000;
+            text-align: center;
+        }
+        input:focus { outline: 2px solid #4a90e2; background-color: #fff; }
+        
+        /* 特殊欄位寬度調整 */
+        .w-xs { width: 40px; }
+        .w-sm { width: 60px; }
+        .w-md { width: 100px; }
+        .w-lg { width: 200px; }
+        .w-full { width: 90%; }
+
+        /* Checkbox 樣式 */
+        input[type="checkbox"] { transform: scale(1.2); margin-right: 5px; cursor: pointer; }
+
+        /* 簽名區域 */
+        .signature-section { margin-top: 30px; border: 2px dashed #bbb; padding: 15px; background: #fafafa; border-radius: 8px; }
+        .signature-box { margin-bottom: 15px; }
+        .sig-preview { width: 100%; height: 80px; border-bottom: 1px solid #000; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; }
+        .sig-preview img { max-height: 70px; }
+        .sig-placeholder { color: #888; font-size: 12px; padding-bottom: 5px; }
+
+        /* 操作面板 (固定在底部) */
+        .control-panel {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: #333; color: white; padding: 15px;
+            text-align: center; z-index: 999;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+        }
+        .btn {
+            padding: 10px 20px; margin: 0 10px; border: none; border-radius: 5px;
+            cursor: pointer; font-size: 16px; font-weight: bold;
+        }
+        .btn-primary { background-color: #007bff; color: white; }
+        .btn-success { background-color: #28a745; color: white; }
+        .btn-secondary { background-color: #6c757d; color: white; }
+
+        /* 彈出式簽名板 */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 2000; }
+        .modal-content { background: white; padding: 20px; border-radius: 10px; width: 90%; max-width: 500px; text-align: center; }
+        canvas { border: 1px solid #ccc; width: 100%; height: 250px; touch-action: none; background: #fff; }
+
+        /* 列印/PDF 生成時隱藏不需要的元素 */
+        @media print {
+            .control-panel, .signature-section { display: none; }
+            input { background-color: transparent !important; border-bottom: 1px solid #000; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 合約主要內容區 (將被轉為 PDF) -->
+<div id="contract-container" class="page-container">
+    <h1>房屋租賃契約書-301</h1>
+
+    <p>
+        立契約書人<br>
+        立契約日：民國 <input type="number" value="" class="w-xs"> 年 <input type="number" value="" class="w-xs"> 月 <input type="number" value="" class="w-xs"> 日<br>
+        出租人：<input type="text" value="傅美玲" class="w-md"> (以下簡稱甲方)<br>
+        承租人：<input type="text" value="" class="w-md" id="tenantNameDisplay"> (以下簡稱乙方)<br>
+        茲為住宅租賃事宜，雙方同意本契約條款如下：
+    </p>
+
+    <div class="article-title">第一條、租賃標的</div>
+    <ol>
+        <li>
+            租賃住宅標示：台中市霧峰鄉柳豐五街 <input type="text" value="" class="w-xs"> 段 <input type="text" value="" class="w-xs"> 巷 <input type="text" value="" class="w-xs"> 弄 <input type="text" value="19" class="w-xs"> 號 <input type="text" value="3" class="w-xs"> 樓之 <input type="text" value="" class="w-xs">。<br>
+            範圍：<label><input type="checkbox">全部</label> <label><input type="checkbox">部分</label> <label><input type="checkbox" checked>房間</label> <input type="number" value="1" class="w-xs"> 間 第 <input type="text" class="w-xs"> 室。
+        </li>
+        <li>
+            租賃範圍：<br>
+            1、附屬設備：詳如附件一「設備清單」。
+        </li>
+    </ol>
+
+    <div class="article-title">第二條、租賃期間</div>
+    <ol>
+        <li>自民國 <input type="number" value="" class="w-xs"> 年 <input type="number" value="7" class="w-xs"> 月 <input type="number" value="1" class="w-xs"> 日起至民國 <input type="number" value="" class="w-xs"> 年 <input type="number" value="6" class="w-xs"> 月 <input type="number" value="25" class="w-xs"> 日止，計 <input type="number" value="1" class="w-xs"> 年 <input type="number" value="0" class="w-xs"> 月。（租賃期間至少三十日以上）</li>
+        <li>合約到期願續租者(在房東同意下)，需於到期日前壹個月，即民國 <input type="number" value="" class="w-xs"> 年 <input type="number" value="6" class="w-xs"> 月 <input type="number" value="1" class="w-xs"> 日重新簽訂合約。預先訂屋者優先，請於簽約日前參個月預先付壹個月訂金。</li>
+    </ol>
+
+    <div class="article-title">第三條、租金約定及支付</div>
+    <ol>
+        <li>
+            乙方每學年租金為新臺幣 <input type="number" value="" class="w-md"> 元整，每期應繳納 <input type="number" value="11" class="w-xs"> 個月租金，租金於簽約時一次付清，不得藉任何理由拖延或拒絕；甲方於租賃期間亦不得任意要求調整租金。每月租金金額為新臺幣 <input type="number" value="" class="w-md"> 元整。
+        </li>
+        <li>押金 <input type="number" value="" class="w-md"> 元整(1個月)，於租賃期滿交還房屋時無息退還。</li>
+        <li>
+            租金支付方式：<br>
+            <label><input type="checkbox">現金繳付</label><br>
+            <label><input type="checkbox" checked>轉帳繳付</label>：金融機構：<input type="text" value="玉山銀行(長春分行)" class="w-lg"> 代碼：<input type="text" value="808" class="w-xs"><br>
+            戶名：<input type="text" value="盧國豪" class="w-md"> 帳號：<input type="text" value="0406979027037" class="w-lg">。<br>
+            <label><input type="checkbox">其他</label>：<input type="text" class="w-md">。
+        </li>
+    </ol>
+
+    <div class="article-title">第四條、押金約定及返還</div>
+    <ol>
+        <li>押金為新台幣 <input type="number" value="5400" class="w-md"> 元整(一個月租金)。乙方應於簽訂本契約之同時全數給付甲方；於租賃期滿交還房屋時無息退還。</li>
+        <li>前項押金，甲方應於租期屆滿或租賃契約終止，乙方返還租賃住宅及清償租賃契約所生之債務時，返還押金或抵充本契約所生債務後之賸餘押金。</li>
+    </ol>
+
+    <div class="article-title">第五條、相關費用之支付</div>
+    <ol>
+        <li>
+            公共區域清潔費：<br>
+            <label><input type="checkbox" checked>由甲方負擔（租金內含）。</label><br>
+            <label><input type="checkbox">由乙方負擔</label>，每月 <input type="number" class="w-xs"> 元。
+        </li>
+        <li>
+            電費：<br>
+            <label><input type="checkbox">由甲方負擔（租金內含）。</label><br>
+            <label><input type="checkbox" checked>由乙方負擔。</label><br>
+            (備註：如經雙方約定以用電度數計費者，依夏月每度 <input type="number" value="5" class="w-xs"> 元整，非夏月每度 <input type="number" value="5" class="w-xs"> 元整收取。並於學期中及學期末收取電費。)
+        </li>
+        <li>
+            水費：<br>
+            <label><input type="checkbox" checked>由甲方負擔（租金內含）。</label><br>
+            <label><input type="checkbox">由乙方負擔。</label>
+        </li>
+        <li>
+            網路費：<br>
+            <label><input type="checkbox" checked>由甲方負擔（租金內含）。</label><br>
+            <label><input type="checkbox">由乙方負擔。</label>
+        </li>
+    </ol>
+
+    <div class="article-title">第六條、使用租賃住宅之限制</div>
+    <ol>
+        <li>本租賃標的僅供學生居住使用，乙方不可變更用途，亦不得有其他人住宿及不法行為，如：賭博、非法營業。</li>
+        <li>乙方同意遵守公寓大廈規約或其他住戶應遵循事項，不得違法使用、存放有爆炸性或易燃性物品，影響公共安全、公共衛生或居住安寧，且全棟禁煙，應保持環境清潔，如有違反規定，處罰新台幣伍仟元整。</li>
+        <li>未經甲方之同意，乙方不得將租賃權轉讓於第三人，亦不得將房屋全部或一部分轉租於第三人或以其他變相方式供他人使用房屋，續租期間寒暑假亦不得讓他人寄放物品或居住。</li>
+        <li>租賃期滿，乙方應即日將租賃房屋恢復原狀遷空返還甲方，不得拖延，亦不得向甲方請求遷移費或任何費用。若乙方尚有未繳清簽租賃期限內之租金及電費，應一併於遷移時將差額繳清。</li>
+        <li>乙方如租賃房屋有改裝設施之必要，應取得甲方之同意後，得自行裝設，但不得損壞原有建築結構之安全。乙方交還房屋時，並應自行恢復原狀，若有毀損須負責修繕費用。</li>
+        <li>勿亂倒垃圾，垃圾自行處理，每日(除週三、週日)早上8:00-8:15 垃圾車會經過五街前收垃圾。</li>
+        <li>勿將頭髮、衛生紙、棉等丟入馬桶或洗臉檯，若造成阻塞請自付修理清通費。</li>
+        <li>電表箱有高壓觸電危險，請勿自行開關。</li>
+        <li>為維護環境安寧與衛生，請住戶勿養寵物。</li>
+        <li>騎樓停放機車，僅供本樓住戶專用(由房東安排)，請按編號停放格內，否則拖離。</li>
+        <li>5F提供本住戶洗衣機、脫水機及曬衣場(由房東安排)，2F提供本住戶飲水機，均僅限本住戶使用。</li>
+        <li>因整棟租房住戶均為女性，請租戶勿讓男性留宿過夜。(訪客時間:早上 8:00〜晚上12:00)</li>
+    </ol>
+
+    <div class="article-title">第七條、修繕及改裝</div>
+    <ol>
+        <li>租賃住宅或附屬設備因屬自然使用所產生之耗損，而有修繕之必要時，應由甲方負責修繕，茲甲方提供有修繕必要時之聯絡方式；如因可歸責於乙方之事由所產生之損壞，應由乙方負責修繕。</li>
+        <li>甲方為修繕租賃住宅所為之必要行為，應於相當期間先期通知，乙方無正當理由不得拒絕。</li>
+        <li>乙方如有室內裝修之必要，應經甲方同意，始得依相關法令自行裝設，且不得損害原有建築之結構安全。當租期屆滿或租賃契約終止，乙方返還租賃住宅時，就裝修部分應 <label><input type="checkbox" checked>回復原狀</label> <label><input type="checkbox">現況返還</label>。</li>
+        <li>乙方經甲方同意裝修者，其裝修增設部分若有損壞，由乙方負責修繕。</li>
+        <li>危險負擔：除不可抗拒之天災地變因素外，因乙方之故意或過失毀損房屋，或因可歸責乙方之事由至失火、毀損者，均應負損害賠償之責。房屋因正常使用損壞有修繕必要時，由甲方負責處理。</li>
+    </ol>
+
+    <div class="article-title">第八條、承租人之義務及責任</div>
+    <ol>
+        <li>乙方應於簽訂本契約時，出示國民身分證或其他足資證明身分之文件，供甲方核對。</li>
+        <li>乙方應以善良管理⼈之注意義務保管、使⽤、收益租賃住宅。乙方如違反此項義務，致租賃住宅毀損或滅失者，應負損害賠償責任。</li>
+    </ol>
+
+    <div class="article-title">第九條、提前終止租約之約定</div>
+    <ol>
+        <li>除約定之先期通知期限外，雙方依約終止租約者，提出之一方於 <input type="number" value="3" class="w-xs"> 個月前通知他方。一方未為先期通知而逕行終止租約者，應賠償他方相當於 <input type="number" value="1" class="w-xs"> 個月(最高不得超過一個月)租金額之違約金。</li>
+        <li>前項乙方應賠償之違約金得由第四條之押金中扣抵。</li>
+    </ol>
+
+    <div class="article-title">第十條、租賃住宅之返還</div>
+    <ol>
+        <li>租期屆滿或租賃契約終止時，甲方應結算乙方依第五條約定應負擔之相關費用，乙方返還租賃住宅時，應即將租賃住宅 <label><input type="checkbox" checked>回復原狀</label> ；乙方並應遷出戶籍或其他登記。</li>
+        <li>乙方未依第一項規定返還租賃住宅時，甲方除按日向乙方請求未返還租賃住宅期間之相當月租金額外，並得請求相當月租金額計算之違約金(未足一個月者，以日租金折算)至返還為止。</li>
+    </ol>
+
+    <div class="article-title">第十一條、出租人提前終止租約事由</div>
+    <p>租賃期間有下列情形之一者，甲方得提前終止租約，且乙方不得要求任何賠償：(略：包含重新建築、遲付租金總額達二個月、違法使用、違反轉租規定等，詳見原合約)。
+    </p>
+
+    <div class="article-title">第十二條、遺留物之處理</div>
+    <ol>
+        <li>本契約租期屆滿或提前終止租約，依第十二條完成點交或視為完成點交之手續後，乙方仍於本租賃住宅有遺留物者，除租賃雙方另有約定外，經甲方定相當期限向乙方催告，逾期仍不取回時，視為拋棄其所有權。</li>
+    </ol>
+
+    <div class="article-title">第十三條、其他特約事項</div>
+    <ol>
+        <li>房屋內之電費及其他費用(如:過度使用電器而產生跳電)由乙方負擔，甲方不付其他任何費用。</li>
+        <li>鑰匙於退租時一併歸還，若發現乙方自行複製鑰匙並做非法行為，將報警依盜竊損失由乙方負專責。</li>
+        <li>如有連帶保證人時，就承租人之租金違約金負完全保證責任。</li>
+    </ol>
+
+    <div class="article-title">第十四條、通知送達及寄送</div>
+    <ol>
+        <li>前項之通知得經租賃雙方約定以 <label><input type="checkbox" checked>電子郵件</label> <label><input type="checkbox">簡訊</label> <label><input type="checkbox" checked>通訊軟體</label>（例如 Line、Whats App 等文字顯示）方式為之。</li>
+    </ol>
+
+    <div class="article-title">第十六條、契約及其相關附件效力</div>
+    <ol>
+        <li>本契約自簽約日起生效，租賃雙方各執一份契約正本。</li>
+    </ol>
+
+    <br>
+    <div style="border: 2px solid #333; padding: 20px; background: #fff;">
+        <h3>立契約書人</h3>
+        
+        <p><strong>甲方(出租人)：</strong> <input type="text" value="傅美玲" class="w-md"></p>
+        <p>聯絡電話： <input type="tel" value="0973631071" class="w-lg"></p>
+        <p>緊急連絡電話(盧先生)： <input type="tel" value="0982792656" class="w-lg"></p>
+        <p>LINE ID： <input type="text" value="0982792656" class="w-lg"></p>
+        
+        <div class="signature-box" style="margin-top:20px;">
+            <p><strong>甲方簽章：</strong></p>
+            <!-- 簽名圖片顯示區 -->
+            <div id="landlord-sig-container" style="display:none; text-align: left;">
+                <img id="landlord-sig-img" src="" alt="甲方簽名" style="max-height: 80px;">
+            </div>
+            <!-- 尚未簽名時的文字 -->
+            <div id="landlord-sig-placeholder" style="color:red; font-weight:bold;">[尚未簽署 - 請點擊下方按鈕簽名]</div>
+        </div>
+
+        <hr style="margin: 20px 0;">
+
+        <p><strong>乙方(承租人)：</strong> <input type="text" value="" class="w-md"></p>
+        <p>身分證字號： <input type="text" value="" class="w-lg"></p>
+        <p>聯絡電話： <input type="tel" value="" class="w-lg"></p>
+        <p>科系年級： <input type="text" value="" class="w-lg"></p>
+        <p>電子信箱： <input type="email" value="" class="w-full"></p>
+        <p>緊急連絡人： <input type="tel" value="" class="w-lg"></p>
+
+        <div class="signature-box" style="margin-top:20px;">
+            <p><strong>乙方簽章：</strong></p>
+            <div id="tenant-sig-container" style="display:none; text-align: left;">
+                <img id="tenant-sig-img" src="" alt="乙方簽名" style="max-height: 80px;">
+            </div>
+            <div id="tenant-sig-placeholder" style="color:red; font-weight:bold;">[尚未簽署 - 請點擊下方按鈕簽名]</div>
+        </div>
+
+        <p style="margin-top:20px; text-align:right;">簽約日期：中華民國 <input type="number" value="" class="w-xs"> 年 <input type="number" value="" class="w-xs"> 月 <input type="number" value="" class="w-xs"> 日</p>
+    </div>
+
+    <div style="margin-top: 30px; border-top: 2px dashed #999; padding-top: 20px;">
+        <div class="article-title">附件一：設備清單【※可配合拍照記錄】</div>
+        <p>
+            床 <input type="number" value="1" class="w-xs"> 張、
+            桌子 <input type="number" value="1" class="w-xs"> 張、
+            椅子 <input type="number" value="1" class="w-xs"> 張、
+            衣櫥 <input type="number" value="1" class="w-xs"> 個、<br>
+            <input type="number" value="1" class="w-xs"> 大 / <input type="number" value="1" class="w-xs"> 小書櫃、
+            冷氣機遙控器 <input type="number" value="1" class="w-xs"> 個、
+            冰箱 <input type="number" value="1" class="w-xs"> 台、
+            網路設備 <input type="number" value="0" class="w-xs"> 台、
+            鑰匙 <input type="number" value="1" class="w-xs"> 支
+        </p>
+        <p>若乙方交還甲方時有短少應照價賠償。以上並於 ___ 月 ___ 日經雙方點收、照相存證無誤。</p>
+        <p>電費度數： <input type="text" class="w-md"></p>
+    </div>
+</div>
+
+<div style="height: 100px;"></div> <!-- 墊高底部，避免按鈕擋住內容 -->
+
+<!-- 操作面板 -->
+<div class="control-panel">
+    <button class="btn btn-secondary" onclick="openSignaturePad('landlord')">房東(甲方)簽名</button>
+    <button class="btn btn-secondary" onclick="openSignaturePad('tenant')">房客(乙方)簽名</button>
+    <button class="btn btn-success" onclick="generatePDF()">完成簽約並下載 PDF</button>
+    <button class="btn btn-primary" onclick="emailAlert()">寄送合約至信箱</button>
+</div>
+
+<!-- 簽名彈窗 -->
+<div id="signature-modal" class="modal">
+    <div class="modal-content">
+        <h3>請在下方空白處簽名</h3>
+        <canvas id="sig-canvas"></canvas>
+        <div style="margin-top: 15px;">
+            <button class="btn btn-secondary" style="background:#dc3545;" onclick="clearSignature()">清除重寫</button>
+            <button class="btn btn-success" onclick="saveSignature()">確認簽名</button>
+            <button class="btn btn-primary" style="background:#6c757d;" onclick="closeSignaturePad()">取消</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // 設定區：請填入第一步取得的 Google Script 網址
+    // ==========================================
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbz_mYv_zvqvcXO46YGyMkGb17-El_uF0KyQpwIqc-ImeHo1fhS4opzhJ7-ERg450RBPlQ/exec"; 
+    // 例如: "https://script.google.com/macros/s/AKfycbx.../exec"
+    // ==========================================
+
+    let signaturePad;
+    let currentRole = ''; 
+    const modal = document.getElementById('signature-modal');
+    const canvas = document.getElementById('sig-canvas');
+
+    // 初始化 SignaturePad
+    function initPad() {
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        canvas.width = canvas.offsetWidth * ratio;
+        canvas.height = canvas.offsetHeight * ratio;
+        canvas.getContext("2d").scale(ratio, ratio);
+        
+        signaturePad = new SignaturePad(canvas, {
+            backgroundColor: 'rgb(255, 255, 255)',
+            penColor: 'rgb(0, 0, 0)'
+        });
+    }
+
+    function openSignaturePad(role) {
+        currentRole = role;
+        modal.style.display = "flex";
+        setTimeout(() => {
+            if(!signaturePad) { initPad(); } 
+            else { 
+                signaturePad.clear();
+                const ratio = Math.max(window.devicePixelRatio || 1, 1);
+                canvas.width = canvas.offsetWidth * ratio;
+                canvas.height = canvas.offsetHeight * ratio;
+                canvas.getContext("2d").scale(ratio, ratio);
+                signaturePad.clear();
+            }
+        }, 100);
+    }
+
+    function closeSignaturePad() { modal.style.display = "none"; }
+    function clearSignature() { if(signaturePad) signaturePad.clear(); }
+
+    function saveSignature() {
+        if (signaturePad.isEmpty()) { alert("您尚未簽名！"); return; }
+        const dataURL = signaturePad.toDataURL();
+        document.getElementById(currentRole + '-sig-img').src = dataURL;
+        document.getElementById(currentRole + '-sig-container').style.display = 'block';
+        document.getElementById(currentRole + '-sig-placeholder').style.display = 'none';
+        closeSignaturePad();
+    }
+
+    // 單純下載 PDF 功能
+    function generatePDF() {
+        const element = document.getElementById('contract-container');
+        const tenantName = document.getElementById('tenantNameDisplay').value || '房客';
+        const filename = `房屋租賃契約書_${tenantName}_${new Date().toISOString().slice(0,10)}.pdf`;
+
+        const opt = {
+            margin: 10,
+            filename: filename,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+
+    // ★★★ 新增：自動寄信功能 ★★★
+    function emailAlert() {
+        // 1. 檢查簽名
+        const tSig = document.getElementById('tenant-sig-placeholder');
+        const lSig = document.getElementById('landlord-sig-placeholder');
+        if(tSig.style.display !== 'none' || lSig.style.display !== 'none') {
+            if(!confirm("警告：雙方尚未全部完成簽名，確定要寄出合約嗎？")) return;
+        }
+
+        // 2. 取得收件人信箱
+        const email = document.querySelector('input[type="email"]').value;
+        const tenantName = document.getElementById('tenantNameDisplay').value;
+        
+        if(!email || !email.includes('@')) {
+            alert("請先填寫正確的電子信箱！");
+            return;
+        }
+
+        // 3. 顯示讀取中...
+        const btn = document.querySelector('.btn-primary'); // 鎖定按鈕避免重複按
+        const originalText = btn.innerText;
+        btn.innerText = "正在處理並寄送 PDF，請稍候...";
+        btn.disabled = true;
+
+        // 4. 生成 PDF Base64 字串 (不下載，而是轉成文字傳給後端)
+        const element = document.getElementById('contract-container');
+        const opt = {
+            margin: 10,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        html2pdf().set(opt).from(element).outputPdf('datauristring').then(function(pdfAsString) {
+            // 5. 發送資料給 Google Script
+            const payload = {
+                email: email,
+                name: tenantName,
+                pdf: pdfAsString
+            };
+
+            fetch(GAS_URL, {
+                method: "POST",
+                body: JSON.stringify(payload)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    alert("✅ 成功！\n\n合約 PDF 已寄送至：" + email + "\n並且副本寄給房東。");
+                } else {
+                    alert("❌ 寄送失敗，錯誤原因：" + data.message);
+                }
+            })
+            .catch(error => {
+                alert("❌ 發生網路錯誤：" + error);
+            })
+            .finally(() => {
+                // 恢復按鈕
+                btn.innerText = originalText;
+                btn.disabled = false;
+            });
+        });
+    }
+</script>
+
+</body>
+</html>
